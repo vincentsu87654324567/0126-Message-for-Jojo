@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Valentine</title>
+
+  <style>
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #fff0f5, #ffe4ee);
+      overflow:hidden;
+      padding:20px;
+    }
+
+    .panel{
+      width:min(720px, 100%);
+      background:#fff;
+      border-radius:24px;
+      padding:28px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.15);
+      position:relative;
+      text-align:center;
+      overflow:hidden;
+    }
+
+    .hidden{ display:none; }
+
+    .envelope{
+      width:320px;
+      aspect-ratio: 4 / 3;
+      margin:20px auto;
+      border-radius:18px;
+      background:#fff;
+      box-shadow: 0 12px 35px rgba(0,0,0,.12);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      user-select:none;
+      font-size:22px;
+      font-weight:700;
+      transition: transform .15s ease;
+    }
+    .envelope:hover{ transform: scale(1.03); }
+
+    .question{
+      font-size: clamp(22px, 4vw, 34px);
+      margin: 0;
+    }
+
+    .buttonsWrap{
+      position:relative;
+      margin-top:22px;
+      height:140px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+    }
+
+    button{
+      padding:12px 22px;
+      font-size:16px;
+      font-weight:800;
+      border-radius:999px;
+      border:none;
+      cursor:pointer;
+      box-shadow: 0 10px 22px rgba(0,0,0,.12);
+      user-select:none;
+    }
+
+    .yes{
+      background: linear-gradient(180deg, #ff79a8, #ff4d88);
+      color:#fff;
+      transform-origin: top center;
+      position:relative;
+      z-index:2;
+    }
+
+    .no{
+      background:#fff;
+      border:2px solid rgba(0,0,0,.15);
+      position:absolute;
+      left:50%;
+      top:74px;
+      transform: translateX(-50%);
+      z-index:1;
+      touch-action:none;
+    }
+
+    .gif{
+      margin-top:20px;
+      border-radius:18px;
+      overflow:hidden;
+    }
+
+    .heart{
+      position:fixed;
+      bottom:-40px;
+      font-size:26px;
+      pointer-events:none;
+      animation: floatUp 1.8s linear forwards;
+      filter: drop-shadow(0 8px 10px rgba(0,0,0,.12));
+    }
+
+    @keyframes floatUp{
+      0%{ transform: translateX(0) translateY(0) scale(0.9); opacity:0; }
+      10%{ opacity:1; }
+      100%{ transform: translateX(var(--dx)) translateY(-110vh) scale(var(--s)); opacity:0; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="panel">
+
+    <section id="letterStep">
+      <h1 style="margin:0; font-size:clamp(22px,4vw,30px);">You got a letter from Vincent 💌</h1>
+      <p style="margin:10px 0 0; opacity:.75;">Click it to open</p>
+      <div id="envelope" class="envelope">Open 💖</div>
+    </section>
+
+    <section id="questionStep" class="hidden">
+      <h2 class="question">Joëlle, Will you be my Valentine?</h2>
+
+      <div class="buttonsWrap" id="buttonsWrap">
+        <button id="yesBtn" class="yes">Yes</button>
+        <button id="noBtn" class="no">No</button>
+      </div>
+    </section>
+
+    <section id="successStep" class="hidden">
+      <h2 style="margin:0; font-size:clamp(22px,4vw,34px);">YAYYYYY 🥰</h2>
+      <p style="margin:10px 0 0; opacity:.75;">Best answer ever</p>
+
+      <div class="gif">
+        <div class="tenor-gif-embed"
+             data-postid="22536058"
+             data-share-method="host"
+             data-aspect-ratio="1"
+             data-width="100%">
+          <a href="https://tenor.com/view/bear-kiss-bear-kisses-kiss-kisses-love-gif-22536058">Bear Kiss</a>
+          from
+          <a href="https://tenor.com/search/bear+kiss-stickers">Tenor</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const letterStep = document.getElementById("letterStep");
+    const questionStep = document.getElementById("questionStep");
+    const successStep = document.getElementById("successStep");
+
+    const envelope = document.getElementById("envelope");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const buttonsWrap = document.getElementById("buttonsWrap");
+
+    let noCount = 0;
+    let yesScale = 1;
+
+    envelope.addEventListener("click", () => {
+      letterStep.classList.add("hidden");
+      questionStep.classList.remove("hidden");
+      teleportNoAvoidingYes();
+    });
+
+    yesBtn.addEventListener("click", () => {
+      questionStep.classList.add("hidden");
+      successStep.classList.remove("hidden");
+      heartsBurst();
+    });
+
+    function rectsOverlap(a, b, pad){
+      const p = pad || 0;
+      return !(
+        a.right + p < b.left ||
+        a.left > b.right + p ||
+        a.bottom + p < b.top ||
+        a.top > b.bottom + p
+      );
+    }
+
+    function teleportNoAvoidingYes(){
+      const wrapRect = buttonsWrap.getBoundingClientRect();
+      const yesRect = yesBtn.getBoundingClientRect();
+
+      const btnW = noBtn.offsetWidth || 120;
+      const btnH = noBtn.offsetHeight || 52;
+
+      const padding = 8;
+
+      const minX = wrapRect.left + padding;
+      const maxX = wrapRect.right - btnW - padding;
+
+      const minY = wrapRect.top + padding;
+      const maxY = wrapRect.bottom - btnH - padding;
+
+      let placed = false;
+
+      for(let i = 0; i < 60; i++){
+        const x = minX + Math.random() * (maxX - minX);
+        const y = minY + Math.random() * (maxY - minY);
+
+        const candidate = {
+          left: x,
+          top: y,
+          right: x + btnW,
+          bottom: y + btnH
+        };
+
+        if(!rectsOverlap(candidate, yesRect, 14)){
+          noBtn.style.left = (x - wrapRect.left) + "px";
+          noBtn.style.top = (y - wrapRect.top) + "px";
+          noBtn.style.transform = "translateX(0)";
+          placed = true;
+          break;
+        }
+      }
+
+      if(!placed){
+        noBtn.style.left = "10px";
+        noBtn.style.top = (buttonsWrap.clientHeight - btnH - 10) + "px";
+        noBtn.style.transform = "translateX(0)";
+      }
+    }
+
+    function growYes(){
+      noCount += 1;
+
+      const stepGrow = 1.08;
+      yesScale = yesScale * stepGrow;
+
+      if(noCount >= 10){
+        yesScale = 6;
+      }
+
+      yesBtn.style.transform = "scale(" + yesScale.toFixed(3) + ")";
+    }
+
+    function onNoAttempt(e){
+      e.preventDefault();
+      growYes();
+      teleportNoAvoidingYes();
+    }
+
+    noBtn.addEventListener("click", onNoAttempt);
+    noBtn.addEventListener("mouseenter", () => {
+      growYes();
+      teleportNoAvoidingYes();
+    });
+    noBtn.addEventListener("pointerenter", () => {
+      growYes();
+      teleportNoAvoidingYes();
+    });
+    noBtn.addEventListener("touchstart", onNoAttempt, { passive:false });
+
+    window.addEventListener("resize", () => {
+      if(!questionStep.classList.contains("hidden")){
+        teleportNoAvoidingYes();
+      }
+    });
+
+    function spawnHeart(){
+      const el = document.createElement("div");
+      el.className = "heart";
+      el.textContent = "💗";
+
+      const x = Math.random() * window.innerWidth;
+      const dx = (Math.random() * 240 - 120) + "px";
+      const s = (Math.random() * 0.8 + 0.7).toFixed(2);
+
+      el.style.left = x + "px";
+      el.style.setProperty("--dx", dx);
+      el.style.setProperty("--s", s);
+
+      document.body.appendChild(el);
+
+      setTimeout(() => el.remove(), 2000);
+    }
+
+    function heartsBurst(){
+      let count = 0;
+      const total = 40;
+      const timer = setInterval(() => {
+        spawnHeart();
+        count += 1;
+        if(count >= total) clearInterval(timer);
+      }, 60);
+    }
+  </script>
+
+  <script async src="https://tenor.com/embed.js"></script>
+</body>
+</html>
